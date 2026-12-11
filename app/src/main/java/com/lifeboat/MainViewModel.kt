@@ -16,6 +16,7 @@ data class UiState(
     val watchlist: Watchlist? = null,
     val selected: Holding? = null,
     val walletAddress: String? = null,
+    val watchedAddress: String? = null,
     val walletNote: String? = null,
     val error: String? = null,
 )
@@ -59,14 +60,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             val loaded = result.getOrNull()
             if (loaded != null && loaded.holdings.isEmpty()) {
-                // a signed-in wallet with nothing priced: show the demo book, and say so
-                val demo = withContext(Dispatchers.IO) { runCatching { Api.demo() }.getOrNull() }
+                // A signed-in wallet with nothing priced. Say exactly that and offer the demo book as a
+                // separate action; never swap the demo in under a label that reads as this wallet's.
                 _state.update { current ->
                     current.copy(
                         loading = false,
-                        watchlist = demo ?: loaded,
+                        watchlist = loaded,
                         selected = null,
-                        walletNote = "Signed in. This wallet holds no priced Solana tokens, so the demo book is shown below.",
+                        walletNote = "No CoinGecko-priced holdings found for this address. The demo book is one tap away.",
                     )
                 }
                 return@launch
@@ -75,6 +76,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 result.fold(
                     onSuccess = { current.copy(loading = false, watchlist = it, selected = null) },
                     onFailure = { current.copy(loading = false, error = it.message ?: "Could not read this wallet.") },
+                )
+            }
+        }
+    }
+
+    /** Read any address without a wallet: the cards are that address's, nothing is signed. */
+    fun watchAddress(raw: String) {
+        val address = raw.trim().split("?").first().trimEnd('/').split("/").last()
+        if (address.length !in 32..44 || address.any { !it.isLetterOrDigit() }) {
+            _state.update { it.copy(error = "That does not look like a Solana address (${address.length} characters).") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null) }
+            val result = withContext(Dispatchers.IO) { runCatching { Api.wallet(address) } }
+            _state.update { current ->
+                result.fold(
+                    onSuccess = {
+                        current.copy(
+                            loading = false,
+                            watchlist = it,
+                            selected = null,
+                            watchedAddress = address,
+                            walletNote = if (it.holdings.isEmpty())
+                                "No CoinGecko-priced holdings found for this address."
+                            else "Watching ${address.take(4)}…${address.takeLast(4)} — read-only, nothing signed.",
+                        )
+                    },
+                    onFailure = { current.copy(loading = false, error = it.message ?: "Could not read this address.") },
                 )
             }
         }
@@ -102,7 +132,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showDemo() {
-        _state.update { it.copy(walletAddress = null, walletNote = null) }
+        _state.update { it.copy(walletAddress = null, watchedAddress = null, walletNote = null) }
         loadDemo()
     }
 

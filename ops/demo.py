@@ -23,24 +23,30 @@ FFPROBE = "/workspace/.tools/ffstatic/ffmpeg-7.0.2-amd64-static/ffprobe"
 VOICE = "en-US-AvaNeural"
 
 # (text, action to run at the START of this segment)
+WATCH_ADDRESS = "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j"
+
 SEGMENTS = [
     ("A Solana wallet shows what you hold. It does not show what you could get out of it. "
      "Lifeboat is the small app that answers that: one card per long-tail token, with the exit risk and the "
-     "number that matters — what you could actually sell.", "home"),
+     "number that matters — how much of the position the pools would absorb.", "home"),
     ("Each card carries an Exit Risk from zero to a hundred, built from six things: whether the mint can still be "
      "inflated or frozen, how concentrated the holders are, how deep the pools are, whether the position could "
      "really be sold, the recent sell pressure, and the day's move.", "home2"),
     ("First the wallet flow, because that is what makes this a phone app: connect through the Solana Mobile Wallet "
      "Adapter. The request carries this app's identity and the exact statement being signed.", "connect"),
     ("I sign in with the wallet. No transaction, no tokens move, no approval is granted. It is a signature that "
-     "proves this wallet controls the account, and the app shows the address it came back with.", "sign_in"),
-    ("Signed in. This wallet happens to hold nothing CoinGecko can price, so the app says so and shows the demo "
-     "book, which is the same code path a funded wallet takes.", "connected"),
-    ("Open a token and the score comes with its receipts: each of the six signals, the number behind it, and what "
-     "it means in one sentence. This one is Watch, and you can see exactly why.", "open_card"),
-    ("The heart of it is the exit line: inside a three per cent price floor, how much of the position the pools "
-     "would actually absorb. For a thin token that number falls — and the app tells you before you need it, not after.",
-     "scroll_detail"),
+     "proves this wallet controls the account.", "sign_in"),
+    ("Signed in — and this test wallet holds nothing CoinGecko can price, so the app says exactly that instead of "
+     "showing you a demo book as if it were yours.", "connected"),
+    ("Any address can be watched read-only, with no wallet at all. Here is a real one, and the cards that come back "
+     "are that wallet's own positions.", "watch"),
+    ("Twenty-two million dollars of TRUMP, twenty million of WIF, and the app scores each one the same way: this is "
+     "a position nobody could exit quietly.", "cards"),
+    ("Open one and the score comes with its receipts: each of the six signals, the number behind it, and what it "
+     "means in one sentence.", "open_card"),
+    ("The heart of it is the exit line: inside a three per cent price floor, how much of this position the pools "
+     "would absorb in the model. For a position this size that number is small — and the app tells you before you "
+     "need it, not after.", "scroll_detail"),
     ("Every figure comes from CoinGecko through our own proxy, so the API key never ships in the APK. "
      "Lifeboat. The exit risk of the long tail, in your pocket.", "closing"),
 ]
@@ -49,10 +55,13 @@ SEGMENTS = [
 ACTIONS = {
     "home": [],
     "home2": [],
-    "connect": ["input tap 913 204"],
+    "connect": ["input tap 914 209"],
     "sign_in": ["input tap 161 1724"],
     "connected": [],
-    "open_card": ["input tap 540 900"],
+    "watch": ["input tap 310 394", "input text " + WATCH_ADDRESS, "input tap 938 395",
+              "input keyevent 4", "sleep 2"],
+    "cards": [],
+    "open_card": ["input tap 400 650"],
     "scroll_detail": ["input swipe 540 1900 540 700 300", "input swipe 540 1900 540 900 300"],
     "closing": [],
 }

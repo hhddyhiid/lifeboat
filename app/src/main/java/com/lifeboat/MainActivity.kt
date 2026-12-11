@@ -26,11 +26,16 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,6 +84,7 @@ class MainActivity : ComponentActivity() {
                                 onDemo = model::showDemo,
                                 onOpen = model::open,
                                 onRefresh = model::refresh,
+                                onWatch = model::watchAddress,
                             )
                         }
                     }
@@ -133,7 +139,9 @@ private fun WatchlistScreen(
     onDemo: () -> Unit,
     onOpen: (Holding) -> Unit,
     onRefresh: () -> Unit,
+    onWatch: (String) -> Unit,
 ) {
+    var address by remember { mutableStateOf("") }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -144,8 +152,12 @@ private fun WatchlistScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text("Lifeboat", color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    if (state.watchlist?.demo == true) "Demo positions · no wallet connected"
-                    else state.walletAddress?.let { "Connected · ${short(it)}" } ?: "Exit risk for the long tail",
+                    when {
+                        state.watchlist?.demo == true -> "Demo positions · no wallet connected"
+                        state.walletAddress != null -> "Signed in · ${short(state.walletAddress)}"
+                        state.watchedAddress != null -> "Watching · ${short(state.watchedAddress)} (read-only)"
+                        else -> "Exit risk for the long tail"
+                    },
                     color = Muted, fontSize = 12.sp,
                 )
             }
@@ -159,6 +171,36 @@ private fun WatchlistScreen(
             } else {
                 TextButton(onClick = onDemo) { Text("Demo", color = Sky) }
             }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = address,
+                onValueChange = { address = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                placeholder = { Text("Watch any Solana address", color = Muted, fontSize = 12.sp) },
+                textStyle = androidx.compose.ui.text.TextStyle(color = TextMain, fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Panel,
+                    unfocusedContainerColor = Panel,
+                    focusedIndicatorColor = Mint,
+                    unfocusedIndicatorColor = Line,
+                ),
+            )
+            Spacer(Modifier.width(8.dp))
+            Button(
+                onClick = { if (address.isNotBlank()) onWatch(address) },
+                colors = ButtonDefaults.buttonColors(containerColor = Panel, contentColor = Sky),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.height(46.dp),
+            ) { Text("Watch", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
         }
 
         if (state.walletNote != null) {
@@ -202,6 +244,19 @@ private fun WatchlistScreen(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp, 6.dp, 20.dp, 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (state.watchlist.holdings.isEmpty() && !state.watchlist.demo) {
+                    item {
+                        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+                            Text("No CoinGecko-priced holdings found for this address.",
+                                color = TextMain, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.height(6.dp))
+                            Text("A wallet with long-tail tokens will show them here. Nothing was signed to read this.",
+                                color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(onClick = onDemo) { Text("Open the demo book instead") }
+                        }
+                    }
+                }
                 items(state.watchlist.holdings, key = { it.mint }) { holding ->
                     HoldingCard(holding) { onOpen(holding) }
                 }

@@ -7,8 +7,10 @@ hold gets a card: an **Exit Risk** from 0 to 100, the six signals behind it, and
 much of this position the covered SOL pools would absorb in the model**, inside a 3 % price floor on the modelled average output.
 
 - **Landing page (install link, live cards, screenshots)** → https://check.amerb.com/lifeboat/
-- **APK (install this)** → https://check.amerb.com/lifeboat/lifeboat.apk (8.8 MB, Android 8.0+ / minSdk 26, arm64 + x86_64)
-- **Demo video (2 min 13 s)** → https://check.amerb.com/lifeboat/demo.mp4
+- **APK (install this)** → https://check.amerb.com/lifeboat/lifeboat.apk (8.8 MB, Android 8.0+ / minSdk 26, arm64 + x86_64) — **v0.4.0**
+- **Demo video (2 min 13 s)** → https://check.amerb.com/lifeboat/demo.mp4 — recorded before v0.4.0: it shows the
+  wallet flow and the demo book, not the address field. The wallet read it depends on is described under *How the
+  CoinGecko API is used*, and the screenshots below are from the current build.
 - **The proxy the app talks to** → https://check.amerb.com/lifeboat/api/demo
 - Repo layout: the Android app in `app/`, the proxy that serves it in `server/`.
 
@@ -37,6 +39,12 @@ the evidence, and a wallet connection that proves the account is yours without m
 - **Watchlist** — the tokens this wallet holds, by value, each with its Exit Risk badge, the share of the position that
   is sellable inside 3 %, and the token's price. Without a wallet it opens on a **demo book**: two majors plus the two
   thinnest pools in CoinGecko's trending list, so the whole range is visible before connecting anything.
+- **Watch any address** — a field on the watchlist takes a Solana address and shows *that* address's positions, read-only
+  and with nothing signed. It is how the demo shows a real position without a funded demo wallet: every card on that
+  screen belongs to the address, not to the demo book.
+- **An empty wallet says so** — a signed-in wallet with nothing CoinGecko can price gets the message *No CoinGecko-priced
+  holdings found for this address* and a separate button for the demo book; the demo is never swapped in under a label
+  that reads as the user's own wallet.
 - **Token detail** — the score with the six signals that produced it, each with its value and one plain sentence:
   mint & freeze authority, top-10 holder share, pool liquidity, exit capacity, recent sell pressure, 24h move.
 - **Exit panel** — “if you sold right now”: the share of the position the covered SOL pools absorb in the model inside a
@@ -95,7 +103,7 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env      # COINGECKO_API_KEY=your Analyst key
 python3 app.py            # http://127.0.0.1:8813
-python3 -m pytest -q      # 12 tests, no network
+python3 -m pytest -q      # 14 tests, no network
 ```
 
 **The app**:
@@ -109,6 +117,19 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 proxy elsewhere. The APK published above talks to https://check.amerb.com/lifeboat.
 
 `keystore.properties` (not committed) holds the release keystore; the repo ships no signing material.
+
+## What changed in v0.4.0 (and the bug behind it)
+
+The wallet endpoint's payload is flat — `address`, `symbol`, `balance`, `value_usd` and
+`h24_price_change_percentage` sit on each row — and the first parser read a nested
+`attributes.token` shape. The result was that **every** wallet came back with zero priced
+holdings, and the app fell back to the demo book, which is why the recorded demo ends on demo
+cards. `server/lifeboat/coingecko.py` now reads the flat shape (and still accepts the nested one),
+skips the native SOL row, and `server/tests/test_wallet_read.py` pins both shapes so it cannot
+regress silently. On a real wallet the API now returns its actual positions (e.g. a 6-card
+watchlist for a public address that holds TRUMP, WIF, BONK, PENGU and POPCAT).
+
+v0.4.0 also adds the read-only **watch any address** field and the honest empty-wallet message.
 
 ## The risk model, in the open
 

@@ -110,7 +110,7 @@ def wallet_cards(address: str, sources: Sources) -> dict[str, Any]:
     holdings = []
     for row in balances:
         mint = row["mint"]
-        if mint in (SOL_MINT, USDC_MINT):
+        if mint in (SOL_MINT, USDC_MINT) or row.get("native"):
             continue
         value = row.get("value_usd") or 0.0
         if value < MIN_VALUE_USD and (row.get("amount") or 0) == 0:

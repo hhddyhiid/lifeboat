@@ -119,17 +119,24 @@ class CoinGecko:
         items = (node.get("attributes") or {}).get("balances") if isinstance(node, dict) else node
         rows = []
         for item in items or []:
-            attrs = item.get("attributes", {}) or {}
+            # The endpoint returns flat rows (address / symbol / balance / value_usd on the item
+            # itself); an older shape nested a `token` object under `attributes`. Accept both.
+            # The first version of this parser read only the nested shape, so every wallet came
+            # back with zero priced holdings and the signed-in screen fell back to the demo.
+            attrs = item.get("attributes") if isinstance(item.get("attributes"), dict) else item
             token = attrs.get("token") or {}
             rows.append({
-                "mint": token.get("address", ""),
-                "symbol": token.get("symbol", ""),
-                "name": token.get("name", ""),
-                "image": token.get("image_url", ""),
+                "mint": token.get("address") or attrs.get("address", ""),
+                "symbol": token.get("symbol") or attrs.get("symbol", ""),
+                "name": token.get("name") or attrs.get("name", ""),
+                "image": token.get("image") or attrs.get("image_url", ""),
                 "amount": _f(attrs.get("balance")),
                 "value_usd": _f(attrs.get("value_usd")),
                 "price_usd": _f(attrs.get("price_usd")),
-                "change_h24": _f(attrs.get("price_change_percentage_24h")),
+                "change_h24": _f(attrs.get("h24_price_change_percentage")
+                                 if attrs.get("h24_price_change_percentage") is not None
+                                 else attrs.get("price_change_percentage_24h")),
+                "native": attrs.get("token_type") == "native",
             })
         rows.sort(key=lambda r: r["value_usd"] or 0, reverse=True)
         return rows

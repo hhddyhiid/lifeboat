@@ -59,5 +59,18 @@ def api_token(mint: str):
         return jsonify({"ok": False, "error": f"upstream failure: {exc}"}), 502
 
 
+
+@app.get("/")
+def landing_page():
+    """The human-facing page: what the app does, the live demo cards, and the install link.
+
+    The JSON API and the APK are unchanged; this route exists so a visitor who trims the URL
+    to /lifeboat/ lands on the product rather than a 404.
+    """
+    from flask import send_file
+
+    return send_file(os.path.join(app.root_path, "landing.html"), mimetype="text/html")
+
+
 if __name__ == "__main__":
     app.run(host=HOST, port=PORT, debug=os.getenv("DEBUG") == "1")

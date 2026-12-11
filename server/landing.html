@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifeboat — the exit risk of the long tail, in your pocket</title>
+<meta name="description" content="Lifeboat is a native Android app for Seeker and any Android phone: connect a Solana wallet and every long-tail token gets an Exit Risk score, the six signals behind it, and the share of the position the pools would actually absorb inside a 3% price floor.">
+<meta property="og:title" content="Lifeboat — the exit risk of the long tail">
+<meta property="og:description" content="How much of your Solana position would the pools actually absorb? A native Android app on the Solana Mobile wallet adapter, powered by CoinGecko on-chain data.">
+<style>
+  :root{
+    --bg:#06090f; --bg2:#0a1119; --card:#0e1622; --card2:#121c2a;
+    --line:rgba(255,255,255,.08); --txt:#e9f2ff; --dim:#93a4bd; --faint:#65758f;
+    --mint:#4ee3c8; --amber:#fbbf24; --red:#fb7185;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1100px 600px at 12% -10%,rgba(78,227,200,.13),transparent 60%),radial-gradient(900px 520px at 90% 0%,rgba(96,165,250,.10),transparent 62%),var(--bg);color:var(--txt);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--mint);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  header.top{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint)}
+  .bar nav a{color:var(--dim);font-size:14px;margin-left:18px}
+  .hero{padding:48px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+  .kicker{font:12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin-bottom:18px}
+  h1{font-size:44px;line-height:1.12;margin:0 0 18px;letter-spacing:-.5px}
+  h1 em{font-style:normal;color:var(--mint)}
+  .lede{color:var(--dim);font-size:18px;margin:0 0 26px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:12px;font-weight:650;font-size:15px;border:1px solid transparent}
+  .btn.primary{background:var(--mint);color:#04120f}
+  .btn.primary:hover{text-decoration:none;filter:brightness(1.06)}
+  .btn.ghost{border-color:var(--line);color:var(--txt);background:var(--card)}
+  .btn.ghost:hover{text-decoration:none;border-color:rgba(78,227,200,.5)}
+  .meta{color:var(--faint);font-size:13px;margin-top:14px;font-family:var(--mono)}
+  .phone{border-radius:26px;max-width:332px;justify-self:center;border:1px solid var(--line);overflow:hidden;background:#000;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+  .phone img{display:block;width:100%;height:auto}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  h2{font-size:26px;margin:0 0 8px;letter-spacing:-.2px}
+  .sub{color:var(--dim);margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .live{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .pos{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
+  .pos .sym{font-weight:700;font-size:17px}
+  .pos .val{color:var(--dim);font-size:13.5px;margin-top:2px}
+  .pos .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:13px;color:var(--faint)}
+  .pos .row b{font-size:15px;color:var(--txt);font-weight:600}
+  .pos .risk{position:absolute;right:14px;top:14px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;border:1px solid var(--line)}
+  .ok{color:#0a1a14;background:var(--mint);border-color:var(--mint)}
+  .warn{color:#1d1603;background:var(--amber);border-color:var(--amber)}
+  .bad{color:#1d0710;background:var(--red);border-color:var(--red)}
+  .pill{display:inline-block;font:12px/1 var(--mono);padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--faint);font-weight:600;font-size:13px}
+  td code,p code,li code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.05);padding:2px 6px;border-radius:6px;color:#cfe6ff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:9px 0;border-bottom:1px solid var(--line);color:var(--dim);font-size:14.5px}
+  ul.clean li b{color:var(--txt);font-weight:600}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .shots figure{margin:0}
+  .shots img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+  .shots figcaption{color:var(--faint);font-size:12.5px;margin-top:8px;text-align:center}
+  video{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:#000}
+  .note{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.28);border-radius:14px;padding:16px 18px;color:#f6e3b4;font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--faint);font-size:13.5px}
+  footer a{color:var(--dim)}
+  .err{color:var(--faint);font-size:14px}
+  @media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:40px}h1{font-size:34px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand"><span class="dot"></span> Lifeboat</div>
+    <nav>
+      <a href="#try">Live demo</a>
+      <a href="#how">How it works</a>
+      <a href="#verify">Verify</a>
+      <a href="https://github.com/hhddyhiid/lifeboat">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">Solana Mobile · Seeker · CoinGecko on-chain data</div>
+      <h1>The exit risk of the long tail, <em>in your pocket</em>.</h1>
+      <p class="lede">A wallet shows what your tokens are <em>priced</em> at. Lifeboat shows what they would actually pay: an <b>Exit Risk</b> per token, the six signals behind it, and the share of the position the pools would absorb inside a 3% price floor.</p>
+      <div class="cta">
+        <a class="btn primary" href="lifeboat.apk" download>Download the APK · 8.8 MB</a>
+        <a class="btn ghost" href="#video">Watch the 2:13 demo</a>
+      </div>
+      <div class="meta">Android 8.0+ · arm64 + x86_64 · no key in the APK · read-only, never signs a transaction</div>
+    </div>
+    <div class="phone"><img src="shots/home.png" alt="Lifeboat watchlist on an Android phone"></div>
+  </div>
+</div>
+
+<section id="try">
+  <div class="wrap">
+    <h2>Live, without a wallet</h2>
+    <p class="sub">These cards are rendered from the same proxy the app calls (<code>/api/demo</code>) — two majors plus the thinnest pools in CoinGecko's trending list, so the whole range is visible before connecting anything.</p>
+    <div class="live" id="live-cards">
+      <div class="pos err">Reading <code>/api/demo</code>…</div>
+    </div>
+    <p class="meta" id="live-stamp"></p>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap two">
+    <div>
+      <h2>The 2 minute 13 second demo</h2>
+      <p class="sub">One real session on an emulator with the official Mobile Wallet Adapter: the demo book, a token's six signals, the exit panel, and a wallet connection that proves the address is yours without moving anything.</p>
+      <ul class="clean">
+        <li><b>Watchlist</b> — every holding with its Exit Risk badge and the share sellable inside 3%</li>
+        <li><b>Token detail</b> — the score and the six signals that produced it, each in one plain sentence</li>
+        <li><b>Wallet flow</b> — SIWS through the wallet adapter; no transaction, no approval, no token moves</li>
+      </ul>
+    </div>
+    <div><video controls playsinline preload="metadata" src="demo.mp4" poster="shots/detail.png"></video></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Six signals, one number</h2>
+    <p class="sub">The score is Lifeboat's own calculation over CoinGecko on-chain data, and every card says where its numbers came from.</p>
+    <div class="grid">
+      <div class="card"><h3>Mint &amp; freeze authority</h3><p>Can supply still be inflated, or can transfers be frozen? Either one caps the score on its own.</p></div>
+      <div class="card"><h3>Top-10 holders</h3><p>Concentration is what turns a small sell into a collapse.</p></div>
+      <div class="card"><h3>Pool liquidity</h3><p>Dollar depth across the token's pools, counted only where the pool pays out in something sellable.</p></div>
+      <div class="card"><h3>Exit capacity</h3><p>The share of <em>this position</em> the pools would absorb inside a 3% price floor, in percent and dollars.</p></div>
+      <div class="card"><h3>Recent sell pressure</h3><p>Trades above $100 in the two busiest pools: who is already leaving.</p></div>
+      <div class="card"><h3>24h move</h3><p>A price that moved 80% has a book that moved with it.</p></div>
+    </div>
+    <p class="meta" style="margin-top:22px">Data: <code>/onchain/networks/solana/tokens/{mint}/info</code>, <code>/pools</code>, <code>/trades</code>, <code>/top_holders</code>, <code>/onchain/wallets/{address}/balances</code> — all through the proxy, never from the APK.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What it looks like</h2>
+    <div class="shots">
+      <figure><img src="shots/detail.png" alt="Token detail with the six signals"><figcaption>Token detail, with receipts</figcaption></figure>
+      <figure><img src="shots/signed-in.png" alt="Signed in through the wallet adapter"><figcaption>Signed in through the wallet adapter</figcaption></figure>
+      <figure><img src="shots/home.png" alt="Watchlist"><figcaption>The watchlist</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="verify">
+  <div class="wrap two">
+    <div>
+      <h2>Verify it yourself</h2>
+      <table>
+        <tr><th>What</th><th>Where</th></tr>
+        <tr><td>Source (MIT)</td><td><a href="https://github.com/hhddyhiid/lifeboat">github.com/hhddyhiid/lifeboat</a></td></tr>
+        <tr><td>Install</td><td><a href="lifeboat.apk">/lifeboat/lifeboat.apk</a> · 8.8 MB</td></tr>
+        <tr><td>The proxy the app talks to</td><td><a href="api/demo">/lifeboat/api/demo</a></td></tr>
+        <tr><td>Demo video</td><td><a href="demo.mp4">/lifeboat/demo.mp4</a> · 2:13</td></tr>
+        <tr><td>Tests</td><td><code>server/tests</code> — unit tests for the risk model and the proxy</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Honest limits</h2>
+      <div class="note">
+        <p style="margin:0 0 10px">An Exit Risk is an <b>estimate of liquidity we can see</b>, not a fill. It is built from CoinGecko's on-chain data and does not see staking or perp venues outside those pools.</p>
+        <p style="margin:0">The app never builds a transaction and never asks for an approval: the wallet connection signs a message so the address is proven, and that is all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Market and pool data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a> and GeckoTerminal. Prices from Solana. Estimates only — not financial advice. Built for the CoinGecko × Superteam Long Tail hackathon, Seeker track.
+  </div>
+</footer>
+
+<script>
+(function(){
+  var cards=document.getElementById('live-cards'), stamp=document.getElementById('live-stamp');
+  function money(v){ if(v>=1e6) return '$'+(v/1e6).toFixed(2)+'M'; if(v>=1e3) return '$'+(v/1e3).toFixed(1)+'k'; return '$'+Number(v).toFixed(0); }
+  function cls(level){ return level==='ok'?'ok':(level==='warn'?'warn':'bad'); }
+  function render(d){
+    if(!d || !d.holdings || !d.holdings.length){ throw new Error('no holdings'); }
+    cards.innerHTML=d.holdings.slice(0,4).map(function(h){
+      var r=h.risk||{}, f=(r.factors||[]).filter(function(x){return x.key==='exit';})[0];
+      var sell=f && f.value ? f.value : '—';
+      return '<div class="pos">'
+        + '<div class="risk '+cls(r.level)+'">'+(Math.round((r.score||0)))+'</div>'
+        + '<div class="sym">'+(h.symbol||'?')+'</div>'
+        + '<div class="val">'+money(h.value_usd)+' · '+money(h.liquidity_usd)+' in '+h.pools+' pools</div>'
+        + '<div class="row"><span>Exit risk</span><b>'+(r.label||'—')+'</b></div>'
+        + '<div class="row"><span>Sellable at 3%</span><b>'+sell+'</b></div>'
+        + '</div>';
+    }).join('');
+    if(stamp && d.fetched_at) stamp.textContent='Read live at '+new Date(d.fetched_at).toLocaleString('en-GB',{timeZone:'UTC'})+' UTC from /lifeboat/api/demo.';
+  }
+  fetch('api/demo',{headers:{'accept':'application/json'}})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(function(){
+      cards.innerHTML='<div class="pos err">The live cards could not be read in this browser — open <a href="api/demo">/lifeboat/api/demo</a> directly, or install the app to see them.</div>';
+    });
+})();
+</script>
+</body>
+</html>

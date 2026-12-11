@@ -6,18 +6,19 @@ Lifeboat is a native Android app for Seeker and any Android phone. Connect a Sol
 hold gets a card: an **Exit Risk** from 0 to 100, the six signals behind it, and the number a wallet never shows — **how
 much of this position the pools would actually absorb if you sold right now**, inside a 3 % price floor.
 
+- **Landing page (install link, live cards, screenshots)** → https://check.amerb.com/lifeboat/
 - **APK (install this)** → https://check.amerb.com/lifeboat/lifeboat.apk (8.8 MB, Android 8.0+ / minSdk 26, arm64 + x86_64)
 - **Demo video (2 min 13 s)** → https://check.amerb.com/lifeboat/demo.mp4
 - **The proxy the app talks to** → https://check.amerb.com/lifeboat/api/demo
 - Repo layout: the Android app in `app/`, the proxy that serves it in `server/`.
 
-| Watchlist | One token, with receipts | Wallet flow |
+| Watchlist | One token, with receipts | Signed in through the wallet adapter |
 |---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Detail](docs/screenshots/detail.png) | ![Wallet](docs/screenshots/wallet.png) |
+| ![Home](docs/screenshots/home.png) | ![Detail](docs/screenshots/detail.png) | ![Signed in](docs/screenshots/signed-in.png) |
 
-| Signed in through the wallet adapter |
-|---|
-| ![Signed in](docs/screenshots/signed-in.png) |
+The wallet prompt itself (`docs/screenshots/wallet.png`) is the demo wallet's SIWS sheet; the line "Verification failed"
+on it is that wallet app's own dApp-registry check for an unlisted origin, not the signature — the signed screen on the
+right is the result the app shows.
 
 ---
 
@@ -147,7 +148,8 @@ app/src/main/java/com/lifeboat/
   Api.kt                 the proxy client: JSON in, data classes out
   Wallet.kt              Mobile Wallet Adapter flow + Base58
 server/
-  app.py                 Flask JSON API: /api/demo, /api/wallet/<address>, /api/token/<mint>
+  app.py                 Flask JSON API: /api/demo, /api/wallet/<address>, /api/token/<mint>, and "/" (the landing page)
+  landing.html           the page at https://check.amerb.com/lifeboat/
   lifeboat/risk.py       the six signals, the score, the exit estimate (pure, tested)
   lifeboat/engine.py     assemble a card from CoinGecko reads
   lifeboat/coingecko.py  the endpoints above, with a 60 s cache

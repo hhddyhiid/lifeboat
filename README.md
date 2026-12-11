@@ -4,7 +4,7 @@
 
 Lifeboat is a native Android app for Seeker and any Android phone. Connect a Solana wallet and every long-tail token you
 hold gets a card: an **Exit Risk** from 0 to 100, the six signals behind it, and the number a wallet never shows — **how
-much of this position the pools would actually absorb if you sold right now**, inside a 3 % price floor.
+much of this position the covered SOL pools would absorb in the model**, inside a 3 % price floor on the modelled average output.
 
 - **Landing page (install link, live cards, screenshots)** → https://check.amerb.com/lifeboat/
 - **APK (install this)** → https://check.amerb.com/lifeboat/lifeboat.apk (8.8 MB, Android 8.0+ / minSdk 26, arm64 + x86_64)
@@ -39,8 +39,9 @@ the evidence, and a wallet connection that proves the account is yours without m
   thinnest pools in CoinGecko's trending list, so the whole range is visible before connecting anything.
 - **Token detail** — the score with the six signals that produced it, each with its value and one plain sentence:
   mint & freeze authority, top-10 holder share, pool liquidity, exit capacity, recent sell pressure, 24h move.
-- **Exit panel** — “if you sold right now”: the share of the position the pools absorb inside a 3 % price floor, in
-  percent and dollars, next to the position and the liquidity it would be sold into.
+- **Exit panel** — “if you sold right now”: the share of the position the covered SOL pools absorb in the model inside a
+  3 % floor on the modelled average output, in percent and dollars, next to the position and the liquidity it would be
+  sold into. The panel says what it is: a constant-product model at a 0.30 % fee, not an executable quote.
 - **Wallet flow** — one tap connects through the **Solana Mobile Wallet Adapter** and signs a message. No transaction is
   built, no token moves, no approval is granted; the app shows the address the wallet returned.
 - **Honesty on the surface** — every card says where its numbers came from, the score is labelled as Lifeboat's own
@@ -78,8 +79,9 @@ The app is built on the official Solana Mobile template (`kotlin-compose-minimal
 - `ActivityResultSender` is created in `onCreate`, before the activity is STARTED — registering an activity result later
   throws `IllegalStateException`, which is a real crash this build hit and fixed.
 - Verified end to end on an Android 11 emulator with Solana Mobile's Fake Wallet: connect → SIGN IN WITH SOLANA → the app
-  shows “Signed a message with this wallet (no transaction, no funds moved)” and the returned address. The same flow works
-  with Phantom, Solflare or Backpack on a real phone.
+  shows “Signed a message with this wallet (no transaction, no funds moved)” and the returned address. No production wallet
+  has been exercised on a physical device for this entry, so the README does not claim Phantom, Solflare or Backpack work;
+  they speak the same adapter, and that is a fact about the standard, not a test this project ran.
 
 Nothing is signed except that message. There is no `signAndSendTransactions`, no transfer, no approve.
 

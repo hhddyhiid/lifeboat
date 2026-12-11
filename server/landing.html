@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lifeboat — the exit risk of the long tail, in your pocket</title>
-<meta name="description" content="Lifeboat is a native Android app for Seeker and any Android phone: connect a Solana wallet and every long-tail token gets an Exit Risk score, the six signals behind it, and the share of the position the pools would actually absorb inside a 3% price floor.">
+<meta name="description" content="Lifeboat is a native Android app for Seeker and any Android phone: connect a Solana wallet and every long-tail token gets an Exit Risk score, the six signals behind it, and the modelled share of the position the covered SOL pools would absorb inside a 3% floor.">
 <meta property="og:title" content="Lifeboat — the exit risk of the long tail">
-<meta property="og:description" content="How much of your Solana position would the pools actually absorb? A native Android app on the Solana Mobile wallet adapter, powered by CoinGecko on-chain data.">
+<meta property="og:description" content="How much of your Solana position would the covered pools absorb in the model? An estimate, not a quote: a native Android app on the Solana Mobile wallet adapter, powered by CoinGecko on-chain data.">
 <style>
   :root{
     --bg:#06090f; --bg2:#0a1119; --card:#0e1622; --card2:#121c2a;
@@ -95,7 +95,7 @@
     <div>
       <div class="kicker">Solana Mobile · Seeker · CoinGecko on-chain data</div>
       <h1>The exit risk of the long tail, <em>in your pocket</em>.</h1>
-      <p class="lede">A wallet shows what your tokens are <em>priced</em> at. Lifeboat shows what they would actually pay: an <b>Exit Risk</b> per token, the six signals behind it, and the share of the position the pools would absorb inside a 3% price floor.</p>
+      <p class="lede">A wallet shows what your tokens are <em>priced</em> at. Lifeboat estimates what you could get out: an <b>Exit Risk</b> per token, the six signals behind it, and the share of the position the covered SOL pools would absorb in the model, inside a 3% floor on the modelled average output. It is an estimate, not a quote.</p>
       <div class="cta">
         <a class="btn primary" href="lifeboat.apk" download>Download the APK · 8.8 MB</a>
         <a class="btn ghost" href="#video">Watch the 2:13 demo</a>
@@ -137,10 +137,10 @@
     <h2>Six signals, one number</h2>
     <p class="sub">The score is Lifeboat's own calculation over CoinGecko on-chain data, and every card says where its numbers came from.</p>
     <div class="grid">
-      <div class="card"><h3>Mint &amp; freeze authority</h3><p>Can supply still be inflated, or can transfers be frozen? Either one caps the score on its own.</p></div>
+      <div class="card"><h3>Mint &amp; freeze authority</h3><p>Can supply still be inflated, or can transfers be frozen? Both live is the heaviest single weight in the score (0.20).</p></div>
       <div class="card"><h3>Top-10 holders</h3><p>Concentration is what turns a small sell into a collapse.</p></div>
       <div class="card"><h3>Pool liquidity</h3><p>Dollar depth across the token's pools, counted only where the pool pays out in something sellable.</p></div>
-      <div class="card"><h3>Exit capacity</h3><p>The share of <em>this position</em> the pools would absorb inside a 3% price floor, in percent and dollars.</p></div>
+      <div class="card"><h3>Exit capacity</h3><p>The share of <em>this position</em> the covered SOL pools absorb in the model inside a 3% floor, in percent and dollars — constant product, 0.30% fee assumed, not an executable quote.</p></div>
       <div class="card"><h3>Recent sell pressure</h3><p>Trades above $100 in the two busiest pools: who is already leaving.</p></div>
       <div class="card"><h3>24h move</h3><p>A price that moved 80% has a book that moved with it.</p></div>
     </div>

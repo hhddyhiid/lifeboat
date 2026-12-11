@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1520
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,Liberation Sans,19,&H00FFFFFF,&H00FFFFFF,&H78000000,&H78000000,0,0,0,0,100,100,0,0,2,42,42,80,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,00:00:26,000,00:00:41,552,Caption,,0,0,0,,A Solana wallet shows what you hold. It does\Nnot show what you could get out of it.\NLifeboat is the small app that answers that:\None card per long-tail token, with the exit\Nrisk and the number that matters — what you\Ncould actually sell.
+Dialogue: 0,00:00:41,752,00:01:01,000,Caption,,0,0,0,,Each card carries an Exit Risk from zero to\Na hundred, built from six things: whether\Nthe mint can still be inflated or frozen,\Nhow concentrated the holders are, how deep\Nthe pools are, whether the position could\Nreally be sold, the recent sell pressure,\Nand the day's move.
+Dialogue: 0,00:01:01,200,00:01:13,440,Caption,,0,0,0,,First the wallet flow, because that is what\Nmakes this a phone app: connect through the\NSolana Mobile Wallet Adapter. The request\Ncarries this app's identity and the exact\Nstatement being signed.
+Dialogue: 0,00:01:13,640,00:01:26,840,Caption,,0,0,0,,I sign in with the wallet. No transaction,\Nno tokens move, no approval is granted. It\Nis a signature that proves this wallet\Ncontrols the account, and the app shows the\Naddress it came back with.
+Dialogue: 0,00:01:27,040,00:01:38,920,Caption,,0,0,0,,Signed in. This wallet happens to hold\Nnothing CoinGecko can price, so the app says\Nso and shows the demo book, which is the\Nsame code path a funded wallet takes.
+Dialogue: 0,00:01:39,120,00:01:52,008,Caption,,0,0,0,,Open a token and the score comes with its\Nreceipts: each of the six signals, the\Nnumber behind it, and what it means in one\Nsentence. This one is Watch, and you can see\Nexactly why.
+Dialogue: 0,00:01:52,208,00:02:06,056,Caption,,0,0,0,,The heart of it is the exit line: inside a\Nthree per cent price floor, how much of the\Nposition the pools would actually absorb.\NFor a thin token that number falls — and the\Napp tells you before you need it, not after.
+Dialogue: 0,00:02:06,256,00:02:18,064,Caption,,0,0,0,,Every figure comes from CoinGecko through\Nour own proxy, so the API key never ships in\Nthe APK. Lifeboat. The exit risk of the long\Ntail, in your pocket.

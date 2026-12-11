@@ -1,0 +1,17 @@
+.env
+server/.env
+.venv
+server/.venv
+keystore.properties
+lifeboat.keystore
+*.apk
+lifeboat-*.apk
+build/
+.gradle/
+local.properties
+demo-audio/
+demo-raw/
+demo-timing.json
+demo-actions.sh
+demo.mp4
+docs/screenshots/*.tmp
